@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { listQuoteRequests } from "@/lib/services";
 import { Card, PageHeader, StatusPill, Table, Td, Th } from "@/components/ui";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 import { setQuoteStatus } from "@/actions/dashboard";
 
 export const metadata = { title: "Quote requests" };

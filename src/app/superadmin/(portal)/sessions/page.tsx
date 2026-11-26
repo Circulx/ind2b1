@@ -4,7 +4,7 @@ import { Card, PageHeader, StatusPill, Table, Tabs, Td, Th } from "@/components/
 import { ROLE_LABEL } from "@/components/admin/roles";
 import { ActionButton, CardHead, Empty, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { revokeScopeAction, revokeSessionAction } from "@/actions/superadmin-portal";
 import type { Role } from "@/lib/types";
 

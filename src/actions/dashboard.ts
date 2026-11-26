@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
-  PLANS, TEMPLATES, applyTemplate, createDiscount, isDomainTaken, deleteDiscount, deleteProduct, getApp, getProduct, installApp, setQuoteRequestStatus,
+  applyTemplate, createDiscount, getPlan, getTemplate, isDomainTaken, deleteDiscount, deleteProduct, getApp, getProduct, installApp, setQuoteRequestStatus,
   toggleDiscount, uninstallApp, updateOrderStatus, updateStore, upsertProduct, type OrderStatus, type Product,
 } from "@/lib/services";
 import { deleteUnusedMedia, resolveImages } from "@/lib/media";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 
 /**
  * Every action re-checks the session and works only on the merchant's active
@@ -177,7 +177,7 @@ export async function uninstallAppAction(appId: string) {
 /* ------------------------------------------------------------------ online store */
 export async function applyTemplateAction(templateId: string) {
   const { store } = await requireStore();
-  const t = TEMPLATES.find((x) => x.id === templateId);
+  const t = await getTemplate(String(templateId));                 // templates are stored in MongoDB
   if (!t) throw new Error("unknown_template");
   if (!t.free && store.plan !== "pro") redirect("/dashboard/online-store?error=premium");
   await applyTemplate(store.id, templateId);
@@ -237,7 +237,7 @@ export async function saveSettings(_prev: FormState, fd: FormData): Promise<Form
 
 export async function changePlan(planId: string) {
   const { store } = await requireStore();
-  const plan = PLANS.find((p) => p.id === planId);
+  const plan = await getPlan(String(planId));                       // plans are stored in MongoDB
   if (!plan) throw new Error("unknown_plan");
   // Plan changes apply immediately here. Connect Razorpay Subscriptions to charge before switching.
   await updateStore(store.id, { plan: plan.id });

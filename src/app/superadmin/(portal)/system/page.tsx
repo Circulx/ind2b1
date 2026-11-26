@@ -2,8 +2,8 @@ import { databaseHealth } from "@/lib/services";
 import { collectionCounts } from "@/lib/services/platform";
 import { Card, PageHeader, StatusPill, Table, Td, Th, formatNumber } from "@/components/ui";
 import { CardHead, DetailList } from "@/components/superadmin/bits";
-import { mediaProvider } from "@/lib/env";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { mediaProvider } from "@/lib/config/env";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 
 export const metadata = { title: "System health" };
 

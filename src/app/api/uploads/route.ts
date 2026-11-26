@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ImageError, MAX_UPLOAD_BYTES, uploadImage } from "@/lib/media";
-import { currentMerchantStore } from "@/lib/merchant";
+import { currentMerchantStore } from "@/lib/portals/merchant";
 import { isSameOrigin, rateLimit } from "@/lib/security";
 
 /**

@@ -3,8 +3,8 @@ import { listAllStores } from "@/lib/services";
 import { Button, Card, Input, PageHeader, StatusPill, Table, Tabs, Td, Th } from "@/components/ui";
 import { ActionButton, Empty, KYC_TONE, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
-import { KYC_KINDS } from "@/lib/kyc";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { KYC_KINDS } from "@/lib/media/kyc";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { decideStoreKycAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "KYC verification" };

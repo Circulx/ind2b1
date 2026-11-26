@@ -1,8 +1,8 @@
-import { TEMPLATES, listCollections, listProducts, getStoreBySlug } from "@/lib/services";
+import { listCollections, listProducts, getStoreBySlug, listTemplates } from "@/lib/services";
 import type { SectionContext } from "@/components/sections";
 import { Banner, Button, ButtonLink, Card, Chip, Icon, PageHeader, StatusPill } from "@/components/ui";
 import { ThemeThumb } from "@/components/dashboard/theme-thumb";
-import { requireStore, storeUrl } from "@/lib/merchant";
+import { requireStore, storeUrl } from "@/lib/portals/merchant";
 import { applyTemplateAction, removeDomain } from "@/actions/dashboard";
 import { DomainForm } from "@/components/dashboard/domain-form";
 
@@ -11,6 +11,7 @@ export const metadata = { title: "Online store" };
 export default async function OnlineStore({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const { store } = await requireStore();
+  const TEMPLATES = await listTemplates();                     // from MongoDB
   let products = await listProducts(store.id, { activeOnly: true });
   let collections = await listCollections(store.id);
   if (products.length === 0) {

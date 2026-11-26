@@ -1,6 +1,6 @@
 import { getUser, listSessions } from "@/lib/services";
 import { Button, Card, PageHeader, Table, Td, Th } from "@/components/ui";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/portals/admin";
 import { signOutDevice, signOutOtherDevices } from "@/actions/account";
 import { PasswordForm, ProfileForm } from "@/components/dashboard/account-forms";
 

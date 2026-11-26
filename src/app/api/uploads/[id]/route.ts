@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { deleteMedia } from "@/lib/media";
-import { currentMerchantStore } from "@/lib/merchant";
+import { currentMerchantStore } from "@/lib/portals/merchant";
 import { isSameOrigin } from "@/lib/security";
 
 /** DELETE /api/uploads/:id — removes an unused image of the active store. */

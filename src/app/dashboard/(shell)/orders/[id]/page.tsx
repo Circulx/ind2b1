@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { ORDER_STATUS, PAYMENT_STATUS, getOrder, type OrderStatus } from "@/lib/services";
 import { Button, Card, Icon, Img, PageHeader, StatusPill, formatINR } from "@/components/ui";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 import { setOrderStatus } from "@/actions/dashboard";
 
 export const metadata = { title: "Order" };

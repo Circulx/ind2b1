@@ -1,7 +1,7 @@
 import "server-only";
-import { connectDb } from "./db/connect";
-import { AuditLogModel } from "./db/models";
-import type { Session } from "./types";
+import { connectDb } from "../db/connect";
+import { AuditLogModel } from "../db/models";
+import type { Session } from "../types";
 
 /** Every admin decision is written to the append-only audit log with the admin's identity. */
 export async function audit(session: Session, action: string, target: string, detail?: Record<string, unknown>) {

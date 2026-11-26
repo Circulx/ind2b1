@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/server";
-import { audit, listAudit } from "@/lib/audit";
+import { audit, listAudit } from "@/lib/security/audit";
 
 /** GET /superadmin/audit/export — the audit log (latest 1000, optional ?q=) as CSV. Super admins only. */
 export async function GET(req: Request) {

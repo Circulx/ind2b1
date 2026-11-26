@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTemplate } from "@/lib/services";
 import { StorefrontRenderer, themeStyle } from "@/components/sections";
 import { ButtonLink } from "@/components/ui";
-import { demoContext } from "@/lib/demo";
+import { demoContext } from "@/lib/storefront/demo";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const t = await getTemplate((await params).id);

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/cn";
-import { formatINR } from "@/lib/format";
+import { cn } from "@/lib/utils/cn";
+import { formatINR } from "@/lib/utils/format";
 import { Card, Td, Th, Table } from "./primitives";
 
 export type Slab = { minQty: number; maxQty: number | null; unitPricePaise: number };

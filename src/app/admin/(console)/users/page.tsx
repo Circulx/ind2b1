@@ -2,7 +2,7 @@ import Link from "next/link";
 import { countActiveSessions, listUsers, storeCountsByOwner } from "@/lib/services";
 import { ROLE_LABEL } from "@/components/admin/roles";
 import { Card, PageHeader, SearchInput, StatusPill, Table, Tabs, Td, Th } from "@/components/ui";
-import { requireSuperAdmin } from "@/lib/admin";
+import { requireSuperAdmin } from "@/lib/portals/admin";
 import { CreateStaffForm } from "@/components/admin/user-forms";
 
 export const metadata = { title: "Users & staff" };

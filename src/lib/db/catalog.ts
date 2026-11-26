@@ -1,4 +1,4 @@
-import type { AppDef, Plan, Section, Template, ThemeTokens } from "./types";
+import type { AppDef, Plan, Section, Template, ThemeTokens } from "../types";
 
 /* =====================================================================
  * Templates. Each template is a theme: design tokens + a default page of

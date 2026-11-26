@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PortalShell } from "@/components/superadmin/shell";
 import { portalNav } from "@/components/superadmin/nav";
 import { navCounts } from "@/lib/services/platform";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 
 export const metadata: Metadata = { title: { default: "Control centre", template: "%s · IND2B super admin" }, robots: { index: false, follow: false } };
 

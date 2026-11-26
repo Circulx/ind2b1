@@ -6,7 +6,7 @@ import { z } from "zod";
 import { OTP_RESEND_S, adminSetPassword, findUserForReset, issueOtp, maskEmail, passwordProblem, verifyOtp, type User } from "@/lib/services";
 import { EMAIL_FAILED, notifyPasswordChanged, sendOtpEmail } from "@/lib/email/otp-mail";
 import { appUrl, platformBrand } from "@/lib/email/brand";
-import { audit } from "@/lib/audit";
+import { audit } from "@/lib/security/audit";
 import { ipFrom, rateLimit, waitText } from "@/lib/security";
 import { isStaff } from "@/lib/types";
 

@@ -5,7 +5,7 @@ import { Card, PageHeader, StatusPill, Table, Tabs, Td, Th } from "@/components/
 import { Empty, FilterBar, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
 import { CreateAccountForm } from "@/components/superadmin/forms";
 import { Flash } from "@/components/superadmin/flash";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 
 export const metadata = { title: "Users & staff" };
 

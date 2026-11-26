@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getStore, getUser, listOrders, listPlans, listProducts } from "@/lib/services";
 import { Button, Card, Input, PageHeader, Select, StatusPill, formatINR } from "@/components/ui";
-import { requireAdmin, storeLink } from "@/lib/admin";
+import { requireAdmin, storeLink } from "@/lib/portals/admin";
 import { storeStatusAction } from "@/actions/admin";
 import { changeStorePlanAction } from "@/actions/superadmin";
 

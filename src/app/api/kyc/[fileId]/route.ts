@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/server";
-import { readKycDocument } from "@/lib/kyc";
+import { readKycDocument } from "@/lib/media/kyc";
 import { listStoresForOwner } from "@/lib/services";
-import { audit } from "@/lib/audit";
+import { audit } from "@/lib/security/audit";
 import { isStaff } from "@/lib/types";
 
 /** GET /api/kyc/:fileId — the store owner or IND2B staff (admin, super admin) can download a KYC document. */

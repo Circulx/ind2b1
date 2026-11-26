@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/ui";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils/cn";
 
 /**
  * Shared pieces of the e-mail code screens (sign-up verification and password reset).

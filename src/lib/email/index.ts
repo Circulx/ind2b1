@@ -1,6 +1,6 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
-import { env } from "../env";
+import { env } from "../config/env";
 
 /**
  * Outgoing email. One SMTP connection pool per server process.

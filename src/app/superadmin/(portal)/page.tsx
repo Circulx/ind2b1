@@ -5,8 +5,8 @@ import { BarChart } from "@/components/ui/bar-chart";
 import { CardHead, Empty, STORE_TONE, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
 import { ORDER_STATUS } from "@/lib/types";
 import { navCounts, platformOverview } from "@/lib/services/platform";
-import { recentAudit } from "@/lib/audit";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { recentAudit } from "@/lib/security/audit";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 
 export const metadata = { title: { absolute: "Dashboard · IND2B super admin" } };
 

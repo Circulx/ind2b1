@@ -1,8 +1,8 @@
 import "server-only";
 import mongoose from "mongoose";
-import { connectDb } from "./db/connect";
-import { StoreModel } from "./db/models";
-import type { KycDoc } from "./types";
+import { connectDb } from "../db/connect";
+import { StoreModel } from "../db/models";
+import type { KycDoc } from "../types";
 
 /**
  * KYC documents (PAN, cancelled cheque / bank proof, GST certificate) are

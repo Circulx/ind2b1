@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ORDER_STATUS, PAYMENT_STATUS, listOrders, type OrderStatus } from "@/lib/services";
 import { Card, PageHeader, SearchInput, StatusPill, Table, Tabs, Td, Th, formatINR } from "@/components/ui";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 
 export const metadata = { title: "Orders" };
 const TABS: (OrderStatus | "all")[] = ["all", "unfulfilled", "fulfilled", "delivered", "returned", "cancelled"];

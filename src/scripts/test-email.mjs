@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");   // src/scripts -> project root
 for (const file of [".env.local", ".env"]) {
   const p = path.join(root, file);
   if (!fs.existsSync(p)) continue;

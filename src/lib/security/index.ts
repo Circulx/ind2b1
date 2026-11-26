@@ -1,7 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
-import { connectDb } from "./db/connect";
-import { RateLimitModel } from "./db/models";
+import { connectDb } from "../db/connect";
+import { RateLimitModel } from "../db/models";
 
 /**
  * Shared security helpers: client IP, MongoDB-backed rate limits (work across

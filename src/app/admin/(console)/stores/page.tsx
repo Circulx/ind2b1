@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { gmvByStore, listAllStores } from "@/lib/services";
 import { Card, PageHeader, SearchInput, StatusPill, Table, Td, Th, formatINR } from "@/components/ui";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/portals/admin";
 
 export const metadata = { title: "Stores" };
 const STATUS = { active: "ok", setup: "warn", suspended: "bad" } as const;

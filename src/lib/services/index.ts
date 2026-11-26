@@ -1,27 +1,28 @@
 import "server-only";
-import { APPS, TEMPLATES } from "../catalog";
 import { connectDb } from "../db/connect";
 import { listPlans as listPlansFromDb } from "./plans";
+import { findApp, getTemplate, listAllApps, themeFromTemplate } from "./catalog";
 import {
-  type StoreDoc, AppReviewModel, CounterModel, DiscountModel, OrderModel, ProductModel, QuoteRequestModel, StoreModel, SubscriberModel,
+  type StoreDoc, CounterModel, DiscountModel, OrderModel, ProductModel, QuoteRequestModel, StoreModel, SubscriberModel,
 } from "../db/models";
 import type {
   AppDef, Customer, Discount, Order, OrderStatus, Product, QuoteRequest, Section, Store, StoreCategory, Subscriber, Theme,
 } from "../types";
 
 export * from "../types";
-export { APPS, PLANS, TEMPLATES } from "../catalog";
-export { cartTotals, unitPrice } from "../pricing";
+// Templates, plugins and plans are stored in MongoDB ("templates", "apps", "plans"); src/lib/db/catalog.ts only seeds the defaults.
+export { cartTotals, unitPrice } from "../storefront/pricing";
 export * from "./users";
 export * from "./sessions";
 export * from "./customers";
 export * from "./otp";
 export * from "./carts";
+export { listTemplates, getTemplate, themeFromTemplate, listAllApps, findApp, isKnownApp, setAppStatus } from "./catalog";
 
 /**
  * Data access for the whole app, on MongoDB (Mongoose).
  * Callers pass a storeId they have already authorised (see requireStore in
- * src/lib/merchant.ts); every store-owned query filters on it.
+ * src/lib/portals/merchant.ts); every store-owned query filters on it.
  * The comment next to each function is the REST endpoint it maps to if you
  * later expose these as an API.
  */
@@ -58,30 +59,13 @@ function toDiscount(r: Raw): Discount {
   return { code, type, value, minSubtotalPaise, active, uses };
 }
 
-export const themeFromTemplate = (templateId: string, version = 1): Theme => {
-  const t = TEMPLATES.find((x) => x.id === templateId) ?? TEMPLATES[0]!;
-  return { templateId: t.id, version, tokens: { ...t.tokens }, sections: structuredClone(t.sections) };
-};
-
-/* ================================================================ platform catalog */
-export const listTemplates = async () => TEMPLATES;                                   // GET /themes/templates
-export const getTemplate = async (id: string) => TEMPLATES.find((t) => t.id === id);
+/* ================================================================ platform catalog (MongoDB) */
 export { listPlans, getPlan, updatePlan, isPlanId } from "./plans";                   // GET /billing/plans (MongoDB)
 
-async function appsWithStatus(): Promise<AppDef[]> {
-  await connectDb();
-  const reviews = await AppReviewModel.find().lean();
-  const o = new Map(reviews.map((r) => [r._id, r.status as AppDef["status"]]));
-  return APPS.map((a) => ({ ...a, status: o.get(a.id) ?? a.status }));
-}
+const appsWithStatus = (): Promise<AppDef[]> => listAllApps();                        // "apps" collection
 export const listApps = async (opts: { includeInReview?: boolean } = {}) =>          // GET /apps
   (await appsWithStatus()).filter((a) => opts.includeInReview || a.status === "published");
-export const getApp = async (id: string) => (await appsWithStatus()).find((a) => a.id === id);
-export async function setAppStatus(appId: string, status: AppDef["status"], note?: string) {   // POST /apps/{id}/review
-  if (!APPS.some((a) => a.id === appId)) throw new Error("unknown_app");
-  await connectDb();
-  await AppReviewModel.updateOne({ _id: appId }, { $set: { status, note, updatedAt: new Date() } }, { upsert: true });
-}
+export const getApp = (id: string) => findApp(id);
 
 /* ================================================================ stores */
 const RESERVED = new Set(["www", "api", "admin", "dashboard", "app", "auth", "cdn", "img", "mail", "help", "status", "store", "shop", "ind2b", "login", "signup", "start"]);
@@ -124,11 +108,11 @@ export async function listAllStores() {                                         
 
 export async function createStore(input: { ownerId: string; name: string; slug: string; category: StoreCategory; templateId: string; email: string }) {  // POST /stores
   if (!(await isSlugAvailable(input.slug))) throw new Error("slug_taken");
-  const template = TEMPLATES.find((t) => t.id === input.templateId) ?? TEMPLATES[0]!;
+  const theme = await themeFromTemplate(input.templateId);                // unknown ids fall back to the first template
   const installedApps = ["razorpay", "cod", "gst-invoice", ...(input.category === "b2b" ? ["b2b-wholesale"] : [])];
   const doc: StoreDoc = {
     _id: `st_${input.slug}`, slug: input.slug, name: input.name, ownerId: input.ownerId, category: input.category, plan: "starter", status: "setup",
-    templateId: template.id, theme: themeFromTemplate(template.id), installedApps, kyc: "not_started", createdAt: new Date(), draftTheme: null, customDomain: null,
+    templateId: theme.templateId, theme, installedApps, kyc: "not_started", createdAt: new Date(), draftTheme: null, customDomain: null,
     settings: { email: input.email, phone: "", address: "", state: "Maharashtra", currency: "INR", pricesIncludeGst: input.category !== "b2b", shipping: { flatRatePaise: 7900, freeAbovePaise: 99900 }, payments: { razorpay: true, cod: true, upi: true } },
   };
   try {
@@ -161,7 +145,9 @@ export async function updateStore(storeId: string, patch: Partial<Pick<Store, "n
 export async function installApp(storeId: string, appId: string) {
   const app = await getApp(appId);
   if (!app || app.status !== "published") throw new Error("unknown_app");
-  await StoreModel.updateOne({ _id: storeId }, { $addToSet: { installedApps: appId } });
+  await connectDb();
+  const res = await StoreModel.updateOne({ _id: storeId }, { $addToSet: { installedApps: appId } });
+  if (res.matchedCount === 0) throw new Error("not_found");
   return (await getStore(storeId))!;
 }
 export async function uninstallApp(storeId: string, appId: string) {
@@ -169,7 +155,7 @@ export async function uninstallApp(storeId: string, appId: string) {
   const store = await getStore(storeId);
   if (!store) throw new Error("not_found");
   // Remove sections that only this app provides from the published theme and the draft.
-  const owned = new Set(APPS.find((a) => a.id === appId)?.sections ?? []);
+  const owned = new Set((await findApp(appId))?.sections ?? []);
   const strip = (t?: Theme) => (t ? { ...t, sections: t.sections.filter((s) => !owned.has(s.type)) } : null);
   await StoreModel.updateOne({ _id: storeId }, {
     $set: { installedApps: store.installedApps.filter((a) => a !== appId), theme: strip(store.theme), draftTheme: strip(store.draftTheme) },
@@ -196,7 +182,8 @@ export async function publishTheme(storeId: string) {                           
 export async function applyTemplate(storeId: string, templateId: string) {                               // POST /stores/{id}/theme/apply-template
   const s = await getStore(storeId);
   if (!s) throw new Error("not_found");
-  const draftTheme = { ...themeFromTemplate(templateId), version: s.theme.version };
+  if (!(await getTemplate(templateId))) throw new Error("unknown_template");
+  const draftTheme = { ...(await themeFromTemplate(templateId)), version: s.theme.version };
   await StoreModel.updateOne({ _id: storeId }, { $set: { templateId, draftTheme } });
   return draftTheme;
 }
@@ -226,7 +213,11 @@ export async function upsertProduct(storeId: string, input: Omit<Product, "id" |
   const { id, collection, ...fields } = input;
   const data = { ...fields, collectionHandle: collection };
   if (id) {
-    const res = await ProductModel.updateOne({ _id: id, storeId }, { $set: data });
+    // Mongoose drops `undefined` values from $set, so a cleared field (e.g. HSN, B2B tiers) must be removed with $unset.
+    const $set: Record<string, unknown> = {};
+    const $unset: Record<string, 1> = {};
+    for (const [k, v] of Object.entries(data)) { if (v === undefined) $unset[k] = 1; else $set[k] = v; }
+    const res = await ProductModel.updateOne({ _id: id, storeId }, { $set, ...(Object.keys($unset).length ? { $unset } : {}) });
     if (res.matchedCount) return (await getProduct(storeId, id))!;
   }
   let handle = normaliseSlug(input.title) || "product";

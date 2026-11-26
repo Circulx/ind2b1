@@ -1,4 +1,4 @@
-import type { Discount, Product, StoreSettings, Variant } from "./types";
+import type { Discount, Product, StoreSettings, Variant } from "../types";
 
 /** Unit price after B2B volume tiers (only when the store has the B2B Wholesale app). */
 export function unitPrice(product: Product, variant: Variant, qty: number, b2b: boolean) {

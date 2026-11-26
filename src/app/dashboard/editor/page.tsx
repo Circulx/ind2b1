@@ -1,6 +1,6 @@
 import { listCollections, listProducts } from "@/lib/services";
 import type { SectionContext } from "@/components/sections";
-import { requireStore, storeUrl } from "@/lib/merchant";
+import { requireStore, storeUrl } from "@/lib/portals/merchant";
 import { Editor } from "@/components/dashboard/page-builder";
 
 export const metadata = { title: "Customise store" };

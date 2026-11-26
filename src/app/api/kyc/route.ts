@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { KYC_KINDS, KYC_MAX_BYTES, saveKycDocument, type KycKind } from "@/lib/kyc";
-import { currentMerchantStore } from "@/lib/merchant";
+import { KYC_KINDS, KYC_MAX_BYTES, saveKycDocument, type KycKind } from "@/lib/media/kyc";
+import { currentMerchantStore } from "@/lib/portals/merchant";
 import { isSameOrigin, rateLimit } from "@/lib/security";
 
 /** POST /api/kyc (multipart: kind=pan|bank|gst, file) — PDF, JPG or PNG up to 5 MB. */

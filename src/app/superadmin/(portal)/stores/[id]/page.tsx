@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { APPS, getStore, getUser, listApps, listOrders, listPlans, listProducts } from "@/lib/services";
+import { getStore, getUser, listApps, listOrders, listPlans, listProducts } from "@/lib/services";
 import { storeCounts } from "@/lib/services/platform";
 import { Button, Card, Input, PageHeader, Select, StatusPill, Table, Td, Th, buttonClass, formatINR } from "@/components/ui";
 import { Icon } from "@/components/ui/icon";
@@ -8,9 +8,9 @@ import { ActionButton, CardHead, DetailList, Empty, KYC_TONE, STORE_TONE, fmtDat
 import { Flash } from "@/components/superadmin/flash";
 import { DeleteStoreForm, EditStoreForm, TransferStoreForm } from "@/components/superadmin/forms";
 import { ORDER_STATUS } from "@/lib/types";
-import { KYC_KINDS } from "@/lib/kyc";
-import { storeLink } from "@/lib/admin";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { KYC_KINDS } from "@/lib/media/kyc";
+import { storeLink } from "@/lib/portals/admin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { decideStoreKycAction, setStorePlanAction, setStoreStatusAction, storeAppAction, storeDomainAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "Store" };
@@ -61,7 +61,7 @@ export default async function StoreControl({ params, searchParams }: { params: P
           <Card>
             <CardHead title={`Plugins (${store.installedApps.length} installed)`} sub="Install or remove any plugin on this store. Removing a plugin also removes its page sections." />
             <ul className="divide-y divide-line-soft border-t border-line">
-              {APPS.map((a) => {
+              {apps.map((a) => {
                 const installed = store.installedApps.includes(a.id);
                 const status = statusOf(a.id);
                 return (

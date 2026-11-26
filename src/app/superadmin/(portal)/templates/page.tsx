@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { TEMPLATES, listAllStores } from "@/lib/services";
+import { listAllStores, listTemplates } from "@/lib/services";
 import { Card, PageHeader, StatusPill } from "@/components/ui";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 
 export const metadata = { title: "Templates" };
 
-/** Store templates and which stores use them. Templates are defined in src/lib/catalog.ts. */
+/** Store templates (MongoDB "templates" collection) and which stores use them. */
 export default async function Templates() {
   await requireSuperAdminPortal();
-  const stores = await listAllStores();
+  const [stores, TEMPLATES] = await Promise.all([listAllStores(), listTemplates({ includeInactive: true })]);
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Templates" subtitle="Defined in src/lib/catalog.ts. Merchants start from one and customise it in the page builder." />
+      <PageHeader title="Templates" subtitle="Stored in MongoDB (templates collection). Merchants start from one and customise it in the page builder." />
       <div className="grid-cols-1 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {TEMPLATES.map((t) => {
           const using = stores.filter((s) => s.templateId === t.id);

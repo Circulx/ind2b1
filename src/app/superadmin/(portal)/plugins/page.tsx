@@ -2,7 +2,7 @@ import { listAllStores, listApps } from "@/lib/services";
 import { Button, Card, Input, PageHeader, StatusPill, Table, Td, Th } from "@/components/ui";
 import { APP_TONE, ActionButton, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { pluginReviewAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "Plugins" };

@@ -1,7 +1,7 @@
 import { listApps, type AppCategory } from "@/lib/services";
 import { Banner, Button, Card, Chip, Icon, PageHeader, StatusPill, type IconName } from "@/components/ui";
 import Link from "next/link";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 import { installAppAction, uninstallAppAction } from "@/actions/dashboard";
 
 export const metadata = { title: "Plugins" };

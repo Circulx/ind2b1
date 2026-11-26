@@ -1,8 +1,8 @@
-import { listAudit } from "@/lib/audit";
+import { listAudit } from "@/lib/security/audit";
 import { Card, PageHeader, Table, Td, Th, buttonClass } from "@/components/ui";
 import { Icon } from "@/components/ui/icon";
 import { Empty, FilterBar, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 
 export const metadata = { title: "Audit log" };
 

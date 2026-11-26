@@ -1,7 +1,7 @@
 import { listAllStores } from "@/lib/services";
 import { Button, Card, Input, PageHeader } from "@/components/ui";
-import { requireAdmin } from "@/lib/admin";
-import { KYC_KINDS } from "@/lib/kyc";
+import { requireAdmin } from "@/lib/portals/admin";
+import { KYC_KINDS } from "@/lib/media/kyc";
 import { decideKyc } from "@/actions/admin";
 
 export const metadata = { title: "KYC queue" };

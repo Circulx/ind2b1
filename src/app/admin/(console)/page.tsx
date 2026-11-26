@@ -2,8 +2,8 @@ import Link from "next/link";
 import { databaseHealth, listAllStores, platformStats } from "@/lib/services";
 import { Banner, Card, KpiCard, PageHeader, StatusPill, Table, Td, Th, formatINRCompact } from "@/components/ui";
 import { BarChart } from "@/components/ui/bar-chart";
-import { requireAdmin } from "@/lib/admin";
-import { recentAudit } from "@/lib/audit";
+import { requireAdmin } from "@/lib/portals/admin";
+import { recentAudit } from "@/lib/security/audit";
 
 export const metadata = { title: { absolute: "Overview · IND2B admin" } };
 

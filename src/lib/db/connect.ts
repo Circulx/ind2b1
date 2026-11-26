@@ -1,6 +1,6 @@
 import "server-only";
 import mongoose from "mongoose";
-import { env } from "../env";
+import { env } from "../config/env";
 
 /**
  * One shared Mongoose connection per server process (cached on globalThis so
@@ -31,6 +31,9 @@ export async function connectDb() {
         appName: "ind2b",
       })
       .then(async (m) => {
+        // Printed once per server start, so it is always clear which database receives the data.
+        const host = m.connection.host || e.MONGODB_URI.replace(/^mongodb(\+srv)?:\/\/([^@/]*@)?/, "").split(/[/?]/)[0];
+        console.info(`[ind2b] Connected to MongoDB ${host}, database "${m.connection.name}".`);
         if (e.SEED_DEMO_DATA === "true") {
           const { ensureSeed } = await import("./seed");
           await ensureSeed();

@@ -3,8 +3,8 @@ import { getProduct, listCollections } from "@/lib/services";
 import { Banner, Button, Card, PageHeader } from "@/components/ui";
 import { deleteProductAction } from "@/actions/dashboard";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
-import { requireStore } from "@/lib/merchant";
-import { versionKey } from "@/lib/version-key";
+import { requireStore } from "@/lib/portals/merchant";
+import { versionKey } from "@/lib/utils/version-key";
 import { ProductForm } from "@/components/dashboard/product-form";
 
 export const metadata = { title: "Product" };

@@ -1,7 +1,7 @@
 import { listOrders, listProducts, storeStats } from "@/lib/services";
 import { Card, KpiCard, PageHeader, Table, Td, Th, formatINR, formatINRCompact } from "@/components/ui";
 import { BarChart } from "@/components/ui/bar-chart";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 
 export const metadata = { title: "Analytics" };
 

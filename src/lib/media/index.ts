@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { connectDb } from "../db/connect";
 import { MediaModel, ProductModel, StoreModel } from "../db/models";
-import { mediaProvider } from "../env";
+import { mediaProvider } from "../config/env";
 import type { ImageRef, MediaItem } from "../types";
 import { ImageError, processImage } from "./process";
 import { removeImage, storeImage } from "./storage";

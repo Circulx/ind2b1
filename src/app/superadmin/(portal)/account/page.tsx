@@ -3,7 +3,7 @@ import { Card, PageHeader, Table, Td, Th } from "@/components/ui";
 import { ActionButton, CardHead, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
 import { PasswordForm, ProfileForm } from "@/components/dashboard/account-forms";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { signOutMyDeviceAction, signOutMyOtherDevicesAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "My account" };

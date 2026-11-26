@@ -1,7 +1,7 @@
 import { listCustomerAccounts, listCustomers, listSubscribers } from "@/lib/services";
 import { StatusPill } from "@/components/ui";
 import { Card, PageHeader, Table, Td, Th, formatINR } from "@/components/ui";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 
 export const metadata = { title: "Customers" };
 

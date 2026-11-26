@@ -1,6 +1,6 @@
 import { getUser, listSessions } from "@/lib/services";
 import { Button, Card, PageHeader, Table, Td, Th } from "@/components/ui";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 import { signOutDevice, signOutOtherDevices } from "@/actions/account";
 import { PasswordForm, ProfileForm } from "@/components/dashboard/account-forms";
 

@@ -3,8 +3,8 @@ import { listAllProducts, storeOptions } from "@/lib/services/platform";
 import { Card, Img, PageHeader, StatusPill, Table, Td, Th, formatINR } from "@/components/ui";
 import { ActionButton, Empty, FilterBar, Pager, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
-import { storeLink } from "@/lib/admin";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { storeLink } from "@/lib/portals/admin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { deleteProductAnyAction, setProductStatusAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "Products" };

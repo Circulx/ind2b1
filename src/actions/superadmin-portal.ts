@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
-  APPS, PLANS, adminSetPassword, createUser, deleteDiscount, deleteProduct, getProduct, getStore, getUser, installApp, passwordProblem, recordLogin,
+  adminSetPassword, createUser, isKnownApp, deleteDiscount, deleteProduct, getProduct, getStore, getUser, installApp, passwordProblem, recordLogin,
   revokeOwnSession, revokeUserSessions, setAppStatus, setCustomerStatus, setStaffRole, setUserStatus, toggleDiscount, uninstallApp, updateStore,
   isPlanId, updatePlan, upsertProduct, verifyLogin, type OrderStatus, type PaymentStatus,
 } from "@/lib/services";
@@ -18,8 +18,8 @@ import { completePasswordReset } from "@/actions/password-reset";
 import { deleteUnusedMedia } from "@/lib/media";
 import { ACTIVE_STORE_COOKIE, SESSION_COOKIE, cookieOptions, safeNext, signSession, verifySession } from "@/lib/auth/session";
 import { ipFrom, rateLimit, waitText } from "@/lib/security";
-import { audit } from "@/lib/audit";
-import { PORTAL, PORTAL_LOGIN, portalPath, requireSuperAdminPortal, withFlash } from "@/lib/superadmin";
+import { audit } from "@/lib/security/audit";
+import { PORTAL, PORTAL_LOGIN, portalPath, requireSuperAdminPortal, withFlash } from "@/lib/portals/superadmin";
 
 /**
  * Super admin control centre (/superadmin): sign-in and every mutation.
@@ -132,11 +132,11 @@ export async function setStorePlanAction(fd: FormData) {
   const s = await requireSuperAdminPortal();
   const id = storeId.safeParse(fd.get("storeId"));
   const plan = field(fd, "plan");
-  if (!id.success || !PLANS.some((p) => p.id === plan)) fail(fd, `${PORTAL}/stores`, "invalid");
+  if (!id.success || !isPlanId(plan)) fail(fd, `${PORTAL}/stores`, "invalid");
   const store = await getStore(id.data!);
   if (!store) fail(fd, `${PORTAL}/stores`, "not_found");
   if (store!.plan !== plan) {
-    await updateStore(store!.id, { plan: plan as (typeof PLANS)[number]["id"] });
+    await updateStore(store!.id, { plan: plan as "starter" | "grow" | "pro" });
     await audit(s, "store.plan_changed", store!.id, { from: store!.plan, to: plan });
   }
   refresh();
@@ -230,7 +230,7 @@ export async function storeAppAction(fd: FormData) {
   const id = storeId.safeParse(fd.get("storeId"));
   const appId = field(fd, "appId");
   const op = z.enum(["install", "uninstall"]).safeParse(fd.get("op"));
-  if (!id.success || !op.success || !APPS.some((a) => a.id === appId)) fail(fd, `${PORTAL}/stores`, "invalid");
+  if (!id.success || !op.success || !(await isKnownApp(appId))) fail(fd, `${PORTAL}/stores`, "invalid");
   try {
     if (op.data === "install") await installApp(id.data!, appId); else await uninstallApp(id.data!, appId);
   } catch (e) {
@@ -463,10 +463,11 @@ export async function pluginReviewAction(fd: FormData) {
   const appId = field(fd, "appId");
   const decision = z.enum(["published", "rejected", "in_review"]).safeParse(fd.get("decision"));
   const note = field(fd, "note").trim().slice(0, 1000);
-  if (!decision.success || !APPS.some((a) => a.id === appId)) fail(fd, `${PORTAL}/plugins`, "invalid");
+  if (!decision.success || !(await isKnownApp(appId))) fail(fd, `${PORTAL}/plugins`, "invalid");
   if (decision.data === "rejected" && !note) fail(fd, `${PORTAL}/plugins`, "note_required");
   await setAppStatus(appId, decision.data!, note || undefined);
   await audit(s, `app.${decision.data}`, appId, { note: note || undefined });
+  revalidatePath("/", "layout");          // home page and plugin store are cached; show the new listing everywhere
   refresh();
   done(fd, `${PORTAL}/plugins`, `app_${decision.data}`);
 }

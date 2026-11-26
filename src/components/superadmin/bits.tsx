@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils/cn";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { buttonClass, type Tone } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";

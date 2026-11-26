@@ -6,7 +6,7 @@ import { Card, PageHeader, StatusPill, Table, Td, Th } from "@/components/ui";
 import { ActionButton, CardHead, DetailList, Empty, STORE_TONE, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
 import { EditAccountForm, SetPasswordForm } from "@/components/superadmin/forms";
 import { Flash } from "@/components/superadmin/flash";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { accountControlAction, revokeUserDeviceAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "Account" };

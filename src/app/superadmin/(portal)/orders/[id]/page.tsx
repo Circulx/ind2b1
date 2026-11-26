@@ -6,7 +6,7 @@ import { Button, Card, PageHeader, Select, StatusPill, Table, Td, Th, formatINR 
 import { CardHead, DetailList, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/lib/types";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { forceOrderStatusAction, setOrderPaymentAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "Order" };

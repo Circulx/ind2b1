@@ -13,7 +13,13 @@ const CLOUDINARY_URL_RE = /^cloudinary:\/\/(\d+):([^@\s]+)@([a-z0-9_-]+)$/i;
 
 const schema = z.object({
   MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, "MONGODB_URI must start with mongodb:// or mongodb+srv://"),
-  MONGODB_DB: z.string().regex(/^[A-Za-z0-9_-]{1,38}$/).default("ind2b"),
+  /**
+   * Database name. Optional: when not set, the name in MONGODB_URI is used
+   * (mongodb+srv://…mongodb.net/<name>?…), and "ind2b" only when the URI has none.
+   * (Earlier versions always used "ind2b", ignoring the name in the URI, so data landed
+   * in a different database than the one you were looking at.)
+   */
+  MONGODB_DB: z.string().regex(/^[A-Za-z0-9_-]{1,38}$/, "MONGODB_DB may only contain letters, digits, _ and -").optional(),
   SESSION_SECRET: isProd
     ? z.string().min(32, "SESSION_SECRET must be at least 32 characters in production")
     : z.string().optional(),
@@ -23,6 +29,7 @@ const schema = z.object({
   CLOUDINARY_API_KEY: z.string().regex(/^\d+$/).optional(),
   CLOUDINARY_API_SECRET: z.string().min(10).optional(),
   CLOUDINARY_FOLDER: z.string().regex(/^[a-z0-9_/-]+$/i).default("ind2b"),
+  /** Only read by `npm run db:migrate-local` (images saved on disk by older versions). Nothing is written there any more. */
   UPLOAD_DIR: z.string().default(".uploads"),
   /**
    * Outgoing email (sign-up codes, password resets).
@@ -41,10 +48,11 @@ const schema = z.object({
   /** Kept for compatibility (no longer required): without Cloudinary, images are stored in MongoDB. */
   ALLOW_LOCAL_UPLOADS: z.enum(["true", "false"]).default("false"),
 })
-  // CLOUDINARY_URL fills in the three separate variables (explicit variables win).
+  // CLOUDINARY_URL fills in the three separate variables (explicit variables win); the database name comes from MONGODB_DB or the URI.
   .transform((v) => {
     const m = v.CLOUDINARY_URL ? CLOUDINARY_URL_RE.exec(v.CLOUDINARY_URL) : null;
-    return m ? { ...v, CLOUDINARY_API_KEY: v.CLOUDINARY_API_KEY ?? m[1], CLOUDINARY_API_SECRET: v.CLOUDINARY_API_SECRET ?? m[2], CLOUDINARY_CLOUD_NAME: v.CLOUDINARY_CLOUD_NAME ?? m[3] } : v;
+    const withDb = { ...v, MONGODB_DB: databaseName(v.MONGODB_URI, v.MONGODB_DB) };
+    return m ? { ...withDb, CLOUDINARY_API_KEY: v.CLOUDINARY_API_KEY ?? m[1], CLOUDINARY_API_SECRET: v.CLOUDINARY_API_SECRET ?? m[2], CLOUDINARY_CLOUD_NAME: v.CLOUDINARY_CLOUD_NAME ?? m[3] } : withDb;
   })
   .superRefine((v, ctx) => {
     const c = [v.CLOUDINARY_CLOUD_NAME, v.CLOUDINARY_API_KEY, v.CLOUDINARY_API_SECRET].filter(Boolean).length;
@@ -57,12 +65,28 @@ const schema = z.object({
     // Without Cloudinary, images are stored in MongoDB (GridFS), so production no longer needs a persistent disk.
   });
 
+/** MONGODB_DB, else the database named in the URI path, else "ind2b" (same rule as src/scripts/load-env.mjs). */
+export function databaseName(uri: string, explicit?: string) {
+  if (explicit?.trim()) return explicit.trim();
+  const m = /^mongodb(?:\+srv)?:\/\/(?:[^@/]*@)?[^/?]*\/([^?]+)/.exec(uri);
+  let fromUri = "";
+  try { fromUri = m?.[1] ? decodeURIComponent(m[1]).trim() : ""; } catch { fromUri = ""; }
+  return /^[A-Za-z0-9_-]{1,38}$/.test(fromUri) ? fromUri : "ind2b";
+}
+
 export type Env = z.infer<typeof schema>;
 let cached: Env | undefined;
 
 export function env(): Env {
   if (cached) return cached;
-  const raw = Object.fromEntries(Object.entries(process.env).map(([k, v]) => [k, v === "" ? undefined : v]));
+  const raw = Object.fromEntries(Object.entries(process.env).map(([k, v]) => [k, v === "" ? undefined : v?.replace(/^\uFEFF/, "")]));
+  if (!raw.MONGODB_URI) {
+    throw new Error(
+      "MONGODB_URI is not set. IND2B stores all data in MongoDB only: add your connection string to .env.local, e.g.\n" +
+      "  MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/ind2b?retryWrites=true&w=majority",
+    );
+  }
+  raw.MONGODB_URI = raw.MONGODB_URI.trim();
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     const msg = parsed.error.issues.map((i) => `  - ${i.path.join(".") || "config"}: ${i.message}`).join("\n");

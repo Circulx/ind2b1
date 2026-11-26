@@ -6,7 +6,7 @@ import { Banner, Button, Card, PageHeader, StatusPill, Table, Td, Th } from "@/c
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
 import { SetPasswordForm } from "@/components/admin/user-forms";
 import { ROLE_LABEL } from "@/components/admin/roles";
-import { requireSuperAdmin } from "@/lib/admin";
+import { requireSuperAdmin } from "@/lib/portals/admin";
 import { changeStaffRoleAction, revokeOneSessionAction, revokeUserSessionsAction, setUserStatusAction } from "@/actions/superadmin";
 
 export const metadata = { title: "User" };

@@ -1,6 +1,6 @@
 import { listAllStores, listApps } from "@/lib/services";
 import { Button, Card, Input, PageHeader, StatusPill, Table, Td, Th } from "@/components/ui";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/portals/admin";
 import { reviewApp } from "@/actions/admin";
 
 export const metadata = { title: "Plugin review" };

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createSession, recordLogin, revokeSession, verifyLogin } from "@/lib/services";
 import { SESSION_MAX_AGE_S, bearerToken, signSession, verifySession } from "@/lib/auth/session";
 import { ipFrom, rateLimit, waitText } from "@/lib/security";
-import { audit } from "@/lib/audit";
+import { audit } from "@/lib/security/audit";
 import { isStaff } from "@/lib/types";
 
 /**

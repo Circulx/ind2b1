@@ -15,7 +15,7 @@ import { SessionModel, StoreModel, UserModel } from "./models";
  *
  * An existing staff account (or a merchant account that owns no stores) with that email is
  * promoted to super admin. A merchant who owns stores is never converted automatically.
- * Alternative: `npm run superadmin` (scripts/create-superadmin.mjs).
+ * Alternative: `npm run superadmin` (src/scripts/create-superadmin.mjs).
  */
 export async function ensureSuperAdmin() {
   const email = process.env.SUPERADMIN_EMAIL?.trim().toLowerCase();

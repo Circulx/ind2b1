@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState, type ComponentProps } from "react";
 import { Icon } from "@/components/ui";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils/cn";
 import { MailBadge, OtpInput, PasswordInput, ResendCode, Steps, accentVars, primaryButton, type Accent, type ResendResult } from "./otp";
 
 /**

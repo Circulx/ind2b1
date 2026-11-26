@@ -2,8 +2,8 @@ import { listPlans } from "@/lib/services";
 import { Banner, Button, Card, PageHeader, StatusPill, formatINR } from "@/components/ui";
 import { KycCard } from "@/components/dashboard/kyc-card";
 import { LogoCard } from "@/components/dashboard/logo-card";
-import { requireStore } from "@/lib/merchant";
-import { versionKey } from "@/lib/version-key";
+import { requireStore } from "@/lib/portals/merchant";
+import { versionKey } from "@/lib/utils/version-key";
 import { changePlan, submitKyc } from "@/actions/dashboard";
 import { SettingsForm } from "@/components/dashboard/settings-form";
 

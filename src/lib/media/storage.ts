@@ -4,7 +4,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import mongoose from "mongoose";
 import { connectDb } from "../db/connect";
-import { env, mediaProvider } from "../env";
+import { env, mediaProvider } from "../config/env";
+import { MediaModel } from "../db/models";
 
 /**
  * Where image files live.
@@ -13,7 +14,9 @@ import { env, mediaProvider } from "../env";
  *   mongodb    — when Cloudinary is not configured: the image bytes are stored in the same MongoDB
  *                database (GridFS bucket "media") and served by /media/... Works with any number of
  *                app servers, nothing is written to the server's disk.
- *   local      — legacy only: files written to UPLOAD_DIR by earlier versions are still served and deleted.
+ *   local      — legacy only: files written to UPLOAD_DIR by earlier versions. They are copied into MongoDB the
+ *                first time they are requested (and all at once by `npm run db:migrate-local`); nothing is
+ *                ever written to the server's disk.
  * The API secret never leaves the server: uploads are signed here and sent from here.
  */
 
@@ -53,6 +56,11 @@ export async function storeImage(storeId: string, data: Buffer): Promise<Stored>
   }
 
   const key = `${storeId}/${name}.webp`;
+  await writeToBucket(key, storeId, data);
+  return { provider: "mongodb", key, url: `/media/${key}` };
+}
+
+async function writeToBucket(key: string, storeId: string, data: Buffer) {
   const bucket = await mediaBucket();
   await new Promise<void>((resolve, reject) => {
     const up = bucket.openUploadStream(key, { metadata: { storeId, contentType: "image/webp" } });
@@ -60,7 +68,6 @@ export async function storeImage(storeId: string, data: Buffer): Promise<Stored>
     up.on("finish", () => resolve());
     up.end(data);
   });
-  return { provider: "mongodb", key, url: `/media/${key}` };
 }
 
 /** GridFS bucket holding image files when Cloudinary is not configured. */
@@ -69,7 +76,11 @@ async function mediaBucket() {
   return new mongoose.mongo.GridFSBucket(m.connection.db!, { bucketName: "media" });
 }
 
-/** Image bytes for /media/<key>: from MongoDB, or (older uploads) from the legacy upload folder. */
+/**
+ * Image bytes for /media/<key>, from MongoDB. An image that an older version saved in the legacy
+ * upload folder is copied into MongoDB on first request (and its media record switched to "mongodb"),
+ * so from then on it is served from the database like every other image.
+ */
 export async function readStoredImage(key: string): Promise<Buffer | null> {
   if (!isValidLocalKey(key)) return null;
   const bucket = await mediaBucket();
@@ -84,7 +95,15 @@ export async function readStoredImage(key: string): Promise<Buffer | null> {
   const root = localDir();
   const legacy = path.resolve(root, key);
   if (!legacy.startsWith(root + path.sep)) return null;
-  return fs.readFile(legacy).catch(() => null);
+  const data = await fs.readFile(legacy).catch(() => null);
+  if (!data) return null;
+  try {
+    if (!(await bucket.find({ filename: key }).limit(1).toArray()).length) await writeToBucket(key, key.split("/")[0]!, data);
+    await MediaModel.updateMany({ key, provider: "local" }, { $set: { provider: "mongodb" } });
+  } catch (e) {
+    console.error("[media] could not copy a legacy image into MongoDB:", key, e);
+  }
+  return data;
 }
 
 export async function removeImage(stored: { provider: "cloudinary" | "mongodb" | "local"; key: string }) {
@@ -100,12 +119,10 @@ export async function removeImage(stored: { provider: "cloudinary" | "mongodb" |
     return;
   }
   if (!isValidLocalKey(stored.key)) return;
-  if (stored.provider === "mongodb") {
-    const bucket = await mediaBucket();
-    for (const f of await bucket.find({ filename: stored.key }).toArray()) await bucket.delete(f._id).catch(() => {});
-    return;
-  }
-  await fs.rm(path.join(localDir(), stored.key), { force: true });
+  // "mongodb", and "local" images that may already have been copied into MongoDB.
+  const bucket = await mediaBucket();
+  for (const f of await bucket.find({ filename: stored.key }).toArray()) await bucket.delete(f._id).catch(() => {});
+  if (stored.provider === "local") await fs.rm(path.join(localDir(), stored.key), { force: true }).catch(() => {});
 }
 
 /** Cloudinary URLs can be resized on the fly; MongoDB-stored files are already at most 2000 px. */

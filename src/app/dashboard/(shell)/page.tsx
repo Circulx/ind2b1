@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ORDER_STATUS, PAYMENT_STATUS, listOrders, listProducts, storeStats } from "@/lib/services";
 import { Banner, ButtonLink, Card, Icon, KpiCard, PageHeader, StatusPill, Table, Td, Th, formatINR, formatINRCompact } from "@/components/ui";
 import { BarChart } from "@/components/ui/bar-chart";
-import { requireStore, storeUrl } from "@/lib/merchant";
+import { requireStore, storeUrl } from "@/lib/portals/merchant";
 
 export const metadata = { title: "Home" };
 

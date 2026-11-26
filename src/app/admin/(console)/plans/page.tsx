@@ -1,6 +1,6 @@
 import { listAllStores, listPlans } from "@/lib/services";
 import { Card, PageHeader, Table, Td, Th, formatINR } from "@/components/ui";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/portals/admin";
 
 export const metadata = { title: "Plans & fees" };
 

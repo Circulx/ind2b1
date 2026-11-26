@@ -4,7 +4,7 @@ import { Card, PageHeader, StatusPill, Table, Td, Th, formatINR } from "@/compon
 import { Empty, FilterBar, Pager, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
 import { ORDER_STATUS, PAYMENT_STATUS, type OrderStatus, type PaymentStatus } from "@/lib/types";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 
 export const metadata = { title: "Orders" };
 

@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
-  PLANS, adminSetPassword, createUser, getStore, getUser, passwordProblem, revokeOwnSession, revokeUserSessions, setCustomerStatus,
+  adminSetPassword, createUser, isPlanId, getStore, getUser, passwordProblem, revokeOwnSession, revokeUserSessions, setCustomerStatus,
   setStaffRole, setUserStatus, updateStore,
 } from "@/lib/services";
-import { audit } from "@/lib/audit";
-import { requireSuperAdmin } from "@/lib/admin";
+import { audit } from "@/lib/security/audit";
+import { requireSuperAdmin } from "@/lib/portals/admin";
 
 /**
  * Super admin mutations (complete control of the platform). Each one re-checks
@@ -132,7 +132,7 @@ export async function changeStorePlanAction(storeId: string, fd: FormData) {
   const s = await requireSuperAdmin();
   const plan = String(fd.get("plan") ?? "");
   const store = await getStore(String(storeId));
-  if (!store || !PLANS.some((p) => p.id === plan)) return;
+  if (!store || !isPlanId(plan)) return;
   if (store.plan !== plan) {
     await updateStore(store.id, { plan: plan as typeof store.plan });
     await audit(s, "store.plan_changed", store.id, { from: store.plan, to: plan });

@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ACTIVE_STORE_COOKIE } from "@/lib/auth/session";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 
 /** Switch the store being managed. Only stores the merchant owns are accepted. */
 export async function switchStore(formData: FormData) {

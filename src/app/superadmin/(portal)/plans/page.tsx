@@ -4,7 +4,7 @@ import { Button, Card, KpiCard, PageHeader, Select, Table, Td, Th, formatINR, fo
 import { CardHead, Empty, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
 import { PlanForm } from "@/components/superadmin/forms";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { setStorePlanAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "Plans & revenue" };

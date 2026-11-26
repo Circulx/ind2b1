@@ -10,27 +10,14 @@
  * with upper and lower case letters, a digit and a symbol. Every session of the account
  * is ended, so the change applies at the next sign-in at /admin/login.
  */
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import readline from "node:readline/promises";
 import { Writable } from "node:stream";
+import { dbName, loadEnv, redact, requireMongoUri } from "./load-env.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-for (const file of [".env.local", ".env"]) {
-  const p = path.join(root, file);
-  if (!fs.existsSync(p)) continue;
-  for (const line of fs.readFileSync(p, "utf8").split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
-  }
-}
-
+loadEnv(true);
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > -1 ? process.argv[i + 1] : undefined; };
-if (!process.env.MONGODB_URI) {
-  console.error("MONGODB_URI is not set. Put it in .env.local (for `npm run dev` without it, start the dev server once and use its printed URI).");
-  process.exit(1);
-}
+requireMongoUri("npm run superadmin");
+console.log(`Database "${dbName()}" at ${redact()}`);
 
 // Hidden password prompt.
 let muted = false;
@@ -57,7 +44,7 @@ rl.close();
 
 const { default: mongoose } = await import("mongoose");
 const { default: bcrypt } = await import("bcryptjs");
-await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.MONGODB_DB || "ind2b", serverSelectionTimeoutMS: 10_000 });
+await mongoose.connect(process.env.MONGODB_URI, { dbName: dbName(), serverSelectionTimeoutMS: 10_000 });
 const db = mongoose.connection.db;
 const users = db.collection("users");
 const hash = await bcrypt.hash(password, 12);

@@ -2,8 +2,8 @@ import { listAllCustomerAccounts } from "@/lib/services";
 import { Card, PageHeader, StatusPill, Table, Td, Th } from "@/components/ui";
 import { ActionButton, Empty, FilterBar, fmtDate, fmtDateTime, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
-import { storeLink } from "@/lib/admin";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { storeLink } from "@/lib/portals/admin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { shopperAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "Shoppers" };

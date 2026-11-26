@@ -3,7 +3,7 @@ import { AppShell, Icon, Logo } from "@/components/ui";
 import { StoreSwitcher } from "@/components/dashboard/store-switcher";
 import { dashboardNav } from "@/components/dashboard/nav";
 import { countOrders, countQuoteRequests } from "@/lib/services";
-import { requireStore, storeHostLabel, storeUrl } from "@/lib/merchant";
+import { requireStore, storeHostLabel, storeUrl } from "@/lib/portals/merchant";
 
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · IND2B" }, robots: { index: false, follow: false } };
 

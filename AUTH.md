@@ -48,7 +48,8 @@ curl -X DELETE https://ind2b.com/api/auth/token -H "authorization: Bearer eyJ…
 ## Setup
 
 1. Copy `.env.example` to `.env.local` and fill in:
-   * `MONGODB_URI` (empty in development: `npm run dev` starts a local MongoDB)
+   * `MONGODB_URI` (**required**, also in development; e.g. your Atlas string `mongodb+srv://…/ind2b?retryWrites=true&w=majority`).
+     The database name comes from `MONGODB_DB`, else from the URI, else `ind2b`. Nothing is stored locally.
    * `SESSION_SECRET` (32+ random characters; **required in production**)
    * `CLOUDINARY_URL` (Cloudinary console → Settings → API Keys → "API environment variable"). **Required in production** unless `ALLOW_LOCAL_UPLOADS=true`.
    * `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` (12+ chars, upper + lower case, digit, symbol). The super admin is created on start-up.
@@ -64,7 +65,8 @@ curl -X DELETE https://ind2b.com/api/auth/token -H "authorization: Bearer eyJ…
 | Merchant | priya@example.in | Demo@1234 |
 | Shopper (Priya Handlooms) | meera@example.in | Shop@1234 |
 
-Demo data is only added to an **empty** database. With an existing dev database, run `npm run db:reset`, or set `SUPERADMIN_*`.
+Demo data is only added to an **empty** database, and only when `SEED_DEMO_DATA` is not `false` (it defaults to `true` outside production).
+Set `SEED_DEMO_DATA=false` in `.env.local` if your development database should start empty. With an existing dev database, run `npm run db:reset`, or set `SUPERADMIN_*`.
 
 ## Notes when upgrading an existing deployment
 
@@ -72,4 +74,5 @@ Demo data is only added to an **empty** database. With an existing dev database,
 * Existing users have no `status` field yet; they are treated as `active`.
 * Existing admin accounts stay `admin`. Create the first super admin with `SUPERADMIN_*` or `npm run superadmin`.
 * New dependency: `nodemailer` (and `@types/nodemailer` for development) — run `npm install`.
+* `mongodb-memory-server` is no longer used by `npm run dev`; keep it only until you have run `npm run db:migrate-local`.
 * Existing accounts keep working; email verification applies to new sign-ups only.

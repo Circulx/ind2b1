@@ -1,6 +1,6 @@
 import { listDiscounts } from "@/lib/services";
 import { Card, PageHeader, StatusPill, Table, Td, Th, formatINR } from "@/components/ui";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 import { deleteDiscountAction, toggleDiscountAction } from "@/actions/dashboard";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
 import { DiscountForm } from "@/components/dashboard/discount-form";

@@ -4,7 +4,7 @@ import { PortalAuthShell } from "@/components/superadmin/auth-shell";
 import { PortalLoginForm } from "@/components/superadmin/forms";
 import { DEMO_ACCOUNTS } from "@/lib/db/seed";
 import { getSession } from "@/lib/auth/server";
-import { portalPath } from "@/lib/superadmin";
+import { portalPath } from "@/lib/portals/superadmin";
 
 export const metadata: Metadata = { title: { absolute: "Super admin sign-in · IND2B" }, robots: { index: false, follow: false } };
 

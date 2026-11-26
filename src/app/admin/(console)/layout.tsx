@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AppShell, Eyebrow, Logo } from "@/components/ui";
 import { adminNav } from "@/components/admin/nav";
 import { platformStats } from "@/lib/services";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/portals/admin";
 
 export const metadata: Metadata = { title: { default: "Platform admin", template: "%s · IND2B admin" }, robots: { index: false, follow: false } };
 

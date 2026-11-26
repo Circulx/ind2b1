@@ -1,4 +1,4 @@
-import { TEMPLATES } from "../catalog";
+import { TEMPLATES } from "./catalog";
 import type { Theme } from "../types";
 
 export const themeFromTemplateForSeed = (templateId: string, version = 1): Theme => {

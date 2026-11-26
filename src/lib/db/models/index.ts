@@ -289,7 +289,7 @@ CartSchema.index({ storeId: 1, customerId: 1, updatedAt: -1 }, { partialFilterEx
 export const CartModel = (mongoose.models.Cart as Model<CartDoc> | undefined) ?? mongoose.model<CartDoc>("Cart", CartSchema);
 
 /* ---------------------------------------------------------------- billing plans */
-/** Subscription plans. Seeded from src/lib/catalog.ts on first use; super admins edit them in /superadmin/plans. */
+/** Subscription plans. Seeded from src/lib/db/catalog.ts on first use; super admins edit them in /superadmin/plans. */
 export type PlanDoc = { _id: "starter" | "grow" | "pro"; name: string; pricePaise: number | null; transactionFeePct: number; features: string[]; order: number; updatedAt: Date };
 export const PlanModel = (mongoose.models.Plan as Model<PlanDoc> | undefined) ?? mongoose.model<PlanDoc>("Plan", new Schema<PlanDoc>({
   _id: { type: String, enum: ["starter", "grow", "pro"], required: true },
@@ -298,5 +298,59 @@ export const PlanModel = (mongoose.models.Plan as Model<PlanDoc> | undefined) ??
   transactionFeePct: { type: Number, required: true },
   features: { type: [String], default: [] },
   order: { type: Number, default: 0 },
+  updatedAt: { type: Date, default: () => new Date() },
+}, opts));
+
+/* ---------------------------------------------------------------- store templates */
+/**
+ * Store templates (design tokens + default page sections). Seeded from src/lib/db/catalog.ts on first use
+ * (only missing templates are added; saved edits are never overwritten). Every page reads them from here.
+ * A store keeps its own copy of the theme, so editing a template never changes an existing store.
+ */
+export type TemplateDoc = {
+  _id: string; name: string; tagline: string; bestFor: string[]; free: boolean;
+  tokens: Record<string, unknown>; sections: unknown[]; order: number; active: boolean; createdAt: Date; updatedAt: Date;
+};
+export const TemplateModel = (mongoose.models.Template as Model<TemplateDoc> | undefined) ?? mongoose.model<TemplateDoc>("Template", new Schema<TemplateDoc>({
+  _id: { type: String, required: true },
+  name: { type: String, required: true },
+  tagline: { type: String, default: "" },
+  bestFor: { type: [String], default: [] },
+  free: { type: Boolean, default: true },
+  tokens: { type: Schema.Types.Mixed, required: true },
+  sections: { type: [Schema.Types.Mixed], default: [] },
+  order: { type: Number, default: 0 },
+  active: { type: Boolean, default: true },
+  createdAt: { type: Date, default: () => new Date() },
+  updatedAt: { type: Date, default: () => new Date() },
+}, { ...opts, minimize: false }));
+
+/* ---------------------------------------------------------------- plugin catalogue */
+/**
+ * Plugins (apps) with their listing status. Seeded from src/lib/db/catalog.ts on first use (earlier review
+ * decisions in "appreviews" are carried over). Review decisions update `status` here; "appreviews"
+ * keeps the latest decision note per plugin.
+ */
+export type AppDoc = {
+  _id: string; name: string; developer: string; category: string; summary: string; description: string; pricing: string;
+  rating: number; installs: number; builtIn: boolean; extensions: string[]; sections: string[];
+  status: "published" | "in_review" | "rejected"; order: number; createdAt: Date; updatedAt: Date;
+};
+export const AppModel = (mongoose.models.App as Model<AppDoc> | undefined) ?? mongoose.model<AppDoc>("App", new Schema<AppDoc>({
+  _id: { type: String, required: true },
+  name: { type: String, required: true },
+  developer: { type: String, default: "" },
+  category: { type: String, required: true },
+  summary: { type: String, default: "" },
+  description: { type: String, default: "" },
+  pricing: { type: String, default: "" },
+  rating: { type: Number, default: 0 },
+  installs: { type: Number, default: 0 },
+  builtIn: { type: Boolean, default: false },
+  extensions: { type: [String], default: [] },
+  sections: { type: [String], default: [] },
+  status: { type: String, enum: ["published", "in_review", "rejected"], default: "in_review" },
+  order: { type: Number, default: 0 },
+  createdAt: { type: Date, default: () => new Date() },
   updatedAt: { type: Date, default: () => new Date() },
 }, opts));

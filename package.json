@@ -7,13 +7,16 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "dev": "node scripts/dev.mjs",
+    "dev": "node src/scripts/dev.mjs",
     "dev:next": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "db:reset": "node scripts/reset-db.mjs"
+    "db:reset": "node src/scripts/reset-db.mjs",
+    "db:migrate-local": "node src/scripts/migrate-local-data.mjs",
+    "superadmin": "node src/scripts/create-superadmin.mjs",
+    "email:test": "node src/scripts/test-email.mjs"
   },
   "dependencies": {
     "@fontsource/archivo": "^5.3.0",

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils/cn";
 import { Icon, type IconName } from "./icon";
 
 export type NavItem = { label: string; href: string; icon: IconName; count?: number | string; exact?: boolean };

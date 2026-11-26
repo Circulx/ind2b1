@@ -28,8 +28,11 @@ export async function createSession(userId: string, role: Role | "customer", met
 }
 
 /** Filter that matches only sessions of the given kind (legacy documents without `kind` are platform sessions). */
+// `as const` keeps "customer" as the literal SessionKind value (Mongoose 9 rejects a plain string here).
 const kindFilter = (kind: SessionKind, storeId?: string) =>
-  kind === "customer" ? { kind: "customer", storeId: String(storeId ?? "") } : { kind: { $ne: "customer" } };
+  kind === "customer"
+    ? { kind: "customer" as const, storeId: String(storeId ?? "") }
+    : { kind: { $ne: "customer" as const } };
 
 /**
  * The session if it still exists, belongs to this user, is of the expected kind and has not expired.

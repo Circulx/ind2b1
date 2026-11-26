@@ -11,7 +11,7 @@ import { appUrl, platformBrand } from "@/lib/email/brand";
 import { createSession, revokeSession } from "@/lib/services/sessions";
 import { SESSION_COOKIE, cookieOptions, homeFor, safeNext, signSession, verifySession } from "@/lib/auth/session";
 import { ipFrom, rateLimit, waitText } from "@/lib/security";
-import { audit } from "@/lib/audit";
+import { audit } from "@/lib/security/audit";
 import { isStaff } from "@/lib/types";
 
 export type AuthState = { error?: string; errors?: Record<string, string>; values?: Record<string, string> };

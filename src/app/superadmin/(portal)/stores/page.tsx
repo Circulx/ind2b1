@@ -4,7 +4,7 @@ import { userLabels } from "@/lib/services/platform";
 import { Card, PageHeader, StatusPill, Table, Td, Th, formatINR } from "@/components/ui";
 import { Empty, FilterBar, KYC_TONE, STORE_TONE, fmtDate, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 
 export const metadata = { title: "Stores" };
 

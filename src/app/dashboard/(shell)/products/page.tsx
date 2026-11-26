@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listProducts } from "@/lib/services";
 import { Banner, ButtonLink, Card, ImagePlaceholder, Img, PageHeader, SearchInput, StatusPill, Table, Td, Th, formatINR } from "@/components/ui";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 import { setProductStatus } from "@/actions/dashboard";
 
 export const metadata = { title: "Products" };

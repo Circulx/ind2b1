@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getStore, setAppStatus, updateStore } from "@/lib/services";
-import { audit } from "@/lib/audit";
-import { requireAdmin } from "@/lib/admin";
+import { audit } from "@/lib/security/audit";
+import { requireAdmin } from "@/lib/portals/admin";
 
 /**
  * All admin mutations: re-check the role (Server Actions are public POST
@@ -47,5 +47,5 @@ export async function reviewApp(fd: FormData) {
   if (p.data.decision === "rejected" && !p.data.note) return;
   await setAppStatus(p.data.appId, p.data.decision, p.data.note);
   await audit(s, `app.${p.data.decision}`, p.data.appId, { note: p.data.note });
-  revalidatePath("/admin/apps");
+  revalidatePath("/", "layout");          // home page and plugin store are cached; show the new listing everywhere
 }

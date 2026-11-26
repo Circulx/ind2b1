@@ -1,12 +1,12 @@
 import "server-only";
-import { PLANS as DEFAULT_PLANS } from "../catalog";
+import { PLANS as DEFAULT_PLANS } from "../db/catalog";
 import { connectDb } from "../db/connect";
 import { PlanModel } from "../db/models";
 import type { Plan, PlanId } from "../types";
 
 /**
  * Subscription plans, stored in MongoDB (collection "plans").
- * The first read inserts the defaults from src/lib/catalog.ts (only missing plans; edits are never
+ * The first read inserts the defaults from src/lib/db/catalog.ts (only missing plans; edits are never
  * overwritten). Super admins change name, price, fee and features in /superadmin/plans.
  * Plan ids (starter, grow, pro) are fixed because stores and feature checks refer to them.
  */

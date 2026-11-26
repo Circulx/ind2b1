@@ -1,7 +1,7 @@
 import { listAllCustomerAccounts } from "@/lib/services";
 import { Card, PageHeader, SearchInput, StatusPill, Table, Td, Th } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
-import { requireSuperAdmin, storeLink } from "@/lib/admin";
+import { requireSuperAdmin, storeLink } from "@/lib/portals/admin";
 import { setCustomerStatusAction } from "@/actions/superadmin";
 
 export const metadata = { title: "Shopper accounts" };

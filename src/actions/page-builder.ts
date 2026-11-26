@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { publishTheme, saveDraftTheme, type SectionType } from "@/lib/services";
 import { SECTION_REQUIRES_APP } from "@/components/sections";
-import { requireStore } from "@/lib/merchant";
+import { requireStore } from "@/lib/portals/merchant";
 import { deleteUnusedMedia, resolveImages } from "@/lib/media";
 
 const TYPES = [

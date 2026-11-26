@@ -1,11 +1,11 @@
 import "server-only";
 import mongoose from "mongoose";
-import { APPS } from "../catalog";
 import { listPlans } from "./plans";
+import { listAllApps } from "./catalog";
 import { connectDb } from "../db/connect";
 import {
-  AppReviewModel, AuditLogModel, CartModel, CounterModel, CustomerModel, DiscountModel, MediaModel, OrderModel, ProductModel, QuoteRequestModel, SessionModel,
-  PlanModel, StoreModel, SubscriberModel, UserModel,
+  AppModel, AuditLogModel, CartModel, CounterModel, CustomerModel, DiscountModel, MediaModel, OrderModel, ProductModel, QuoteRequestModel, SessionModel,
+  PlanModel, StoreModel, SubscriberModel, TemplateModel, UserModel,
 } from "../db/models";
 import { removeImage } from "../media/storage";
 import type { Order, OrderStatus, PaymentStatus, Product, Store, StoreCategory } from "../types";
@@ -14,7 +14,7 @@ import { countActiveSuperAdmins } from "./users";
 /**
  * Platform-wide data access for the super admin control centre (/superadmin).
  * Unlike the merchant services, these functions work ACROSS stores, so they must
- * only ever be called after requireSuperAdminPortal() (src/lib/superadmin.ts).
+ * only ever be called after requireSuperAdminPortal() (src/lib/portals/superadmin.ts).
  */
 
 type Raw = Record<string, unknown> & { _id: unknown };
@@ -50,13 +50,12 @@ export async function storeOptions() {
 /** Work waiting, for the navigation badges. */
 export async function navCounts() {
   await connectDb();
-  const [kyc, unfulfilled, reviews] = await Promise.all([
+  const [kyc, unfulfilled, apps] = await Promise.all([
     StoreModel.countDocuments({ kyc: "pending" }),
     OrderModel.countDocuments({ status: "unfulfilled" }),
-    AppReviewModel.find({}, { status: 1 }).lean(),
+    listAllApps(),
   ]);
-  const override = new Map(reviews.map((r) => [String(r._id), r.status]));
-  const plugins = APPS.filter((a) => (override.get(a.id) ?? a.status) === "in_review").length;
+  const plugins = apps.filter((a) => a.status === "in_review").length;
   return { kyc, unfulfilled, plugins };
 }
 
@@ -358,10 +357,12 @@ export async function listActiveSessionsAll(kind: "platform" | "customer" = "pla
 /** Emergency sign-out of a whole group. The super admin's own device is always kept. */
 export async function revokeSessionsByScope(scope: "merchants" | "staff" | "shoppers" | "everyone", keepSid: string) {
   await connectDb();
+  // Literal types (not plain strings) so the filter matches the session schema (required by Mongoose 9).
+  const staffRoles: ("admin" | "superadmin")[] = ["admin", "superadmin"];
   const filter =
-    scope === "shoppers" ? { kind: "customer" }
-    : scope === "merchants" ? { kind: { $ne: "customer" }, role: "merchant" }
-    : scope === "staff" ? { kind: { $ne: "customer" }, role: { $in: ["admin", "superadmin"] } }
+    scope === "shoppers" ? { kind: "customer" as const }
+    : scope === "merchants" ? { kind: { $ne: "customer" as const }, role: "merchant" as const }
+    : scope === "staff" ? { kind: { $ne: "customer" as const }, role: { $in: staffRoles } }
     : {};
   const res = await SessionModel.deleteMany({ ...filter, _id: { $ne: keepSid } });
   return res.deletedCount;
@@ -375,7 +376,7 @@ export async function revokeAnySession(sid: string) {
 /* ================================================================ system */
 export async function collectionCounts() {
   await connectDb();
-  const models = [UserModel, StoreModel, ProductModel, OrderModel, DiscountModel, CustomerModel, CartModel, PlanModel, SessionModel, AuditLogModel, MediaModel, SubscriberModel, QuoteRequestModel] as const;
+  const models = [UserModel, StoreModel, ProductModel, OrderModel, DiscountModel, CustomerModel, CartModel, PlanModel, TemplateModel, AppModel, SessionModel, AuditLogModel, MediaModel, SubscriberModel, QuoteRequestModel] as const;
   return Promise.all(models.map(async (M) => [M.collection.collectionName, await (M as unknown as mongoose.Model<unknown>).countDocuments({})] as [string, number]));
 }
 

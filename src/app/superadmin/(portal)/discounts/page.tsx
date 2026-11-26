@@ -3,7 +3,7 @@ import { listAllDiscounts, storeOptions } from "@/lib/services/platform";
 import { Card, PageHeader, StatusPill, Table, Td, Th, formatINR } from "@/components/ui";
 import { ActionButton, Empty, FilterBar, hideBelow } from "@/components/superadmin/bits";
 import { Flash } from "@/components/superadmin/flash";
-import { requireSuperAdminPortal } from "@/lib/superadmin";
+import { requireSuperAdminPortal } from "@/lib/portals/superadmin";
 import { discountAction } from "@/actions/superadmin-portal";
 
 export const metadata = { title: "Discount codes" };

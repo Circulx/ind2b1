@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { CART_TTL_S, deleteCart, getCart, isCartId, latestCustomerCart, newCartId, saveCart, type CartItem as StoredCartItem } from "./services/carts";
-import { getCustomerSession } from "./auth/customer";
+import { CART_TTL_S, deleteCart, getCart, isCartId, latestCustomerCart, newCartId, saveCart, type CartItem as StoredCartItem } from "../services/carts";
+import { getCustomerSession } from "../auth/customer";
 import { notFound } from "next/navigation";
 import { findDiscount, getProduct, getStoreByDomain, getStoreBySlug, listCollections, listProducts, type Product, type Store, type Variant } from "@/lib/services";
 import type { SectionContext } from "@/components/sections";

@@ -1,6 +1,6 @@
 import type { Template } from "@/lib/services";
 import { StorefrontRenderer, themeStyle } from "@/components/sections";
-import { demoContext } from "@/lib/demo";
+import { demoContext } from "@/lib/storefront/demo";
 
 /** Real template rendering, scaled down. What merchants see here is what they get. */
 export async function TemplateThumb({ template, scale = 0.28, height = 300 }: { template: Template; scale?: number; height?: number }) {

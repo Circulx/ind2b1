@@ -1,15 +1,15 @@
-import { TEMPLATES, listAllStores } from "@/lib/services";
+import { listAllStores, listTemplates } from "@/lib/services";
 import { Card, PageHeader, StatusPill, Table, Td, Th } from "@/components/ui";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/portals/admin";
 
 export const metadata = { title: "Templates" };
 
 export default async function Templates() {
   await requireAdmin();
-  const stores = await listAllStores();
+  const [stores, TEMPLATES] = await Promise.all([listAllStores(), listTemplates({ includeInactive: true })]);
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Templates" subtitle="Templates are defined in src/lib/catalog.ts. Merchants start from one and customise it in the page builder." />
+      <PageHeader title="Templates" subtitle="Templates are stored in MongoDB (templates collection). Merchants start from one and customise it in the page builder." />
       <Card>
         <Table>
           <thead><tr><Th>Template</Th><Th>Best for</Th><Th>Sections</Th><Th>Tier</Th><Th right>Stores using</Th></tr></thead>
