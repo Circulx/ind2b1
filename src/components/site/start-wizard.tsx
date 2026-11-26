@@ -51,7 +51,7 @@ export function StartWizard({ templates, initialName, initialTemplate, rootDomai
         <Select aria-label="Category" name="category" value={category} onChange={(ev) => setCategory(ev.target.value)}>{CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
       </Card>
       <Card className="flex flex-col gap-4 p-6">
-        <h2 className="text-lg">3. Pick a template</h2>
+        <h2 className="text-lg">3. Pick your template</h2>
         <fieldset className="grid gap-3 sm:grid-cols-2">
           <legend className="sr-only">Template</legend>
           {templates.map((t) => (

@@ -9,7 +9,7 @@ import { PLATFORM_ACCENT, PasswordInput, Steps, VerifyEmailStep, accentVars } fr
 /**
  * Store-owner sign-up in two steps:
  *   1. details (name, email, mobile, password)  →  a 6-digit code is emailed
- *   2. enter the code                            →  the account is created and the owner is signed in
+ *   2. enter the code                           →  the account is created and the owner is signed in
  */
 export function SignupForm({ store, template }: { store?: string; template?: string }) {
   const [state, action, pending] = useActionState<SignupState, FormData>(signUp, {});
