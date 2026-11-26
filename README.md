@@ -261,4 +261,5 @@ For store subdomains:
 | Password reset by email | Not available (change password when signed in) | Email provider + reset tokens |
 | Emails / WhatsApp | Not sent | Email provider + WhatsApp Business API on order events |
 #   I N D 2 B 1  
+ #   i n d 2 b 1  
  
